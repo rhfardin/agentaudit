@@ -60,3 +60,35 @@ test("conflicting lockfile", (t) =>
     }).findings[0].code,
     "lock-conflict",
   ));
+
+test("paths with spaces and fragments in angle brackets", (t) => {
+  const { findings } = scan(t, {
+    "AGENTS.md":
+      "[valid](<My Docs/setup.md#start>)\n[missing](<My Docs/build.md>)",
+    "My Docs/setup.md": "ready",
+  });
+  assert.deepEqual(
+    findings.map((f) => [f.line, f.code]),
+    [[2, "missing-link"]],
+  );
+});
+test("shorter nested fences cannot end the outer example", (t) => {
+  const { findings } = scan(t, {
+    "package.json": pkg,
+    "AGENTS.md": "````sh\n```\npnpm run build\n````\n[bad](missing.md)",
+  });
+  assert.deepEqual(
+    findings.map((f) => f.code),
+    ["missing-script", "missing-link"],
+  );
+});
+test("binary Bun locks count as a manager signal", (t) => {
+  assert.equal(
+    scan(t, {
+      "AGENTS.md": "`npm test`",
+      "bun.lockb": "",
+      "package.json": '{"scripts":{"test":"ok"}}',
+    }).findings[0].code,
+    "manager",
+  );
+});

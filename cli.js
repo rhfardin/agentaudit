@@ -34,6 +34,7 @@ export function audit(root) {
       ["package-lock.json", "npm"],
       ["yarn.lock", "yarn"],
       ["bun.lock", "bun"],
+      ["bun.lockb", "bun"],
     ].filter(([n]) => has(n));
     if (has("package.json")) {
       const meta = JSON.parse(fs.readFileSync(manifest, "utf8"));
@@ -68,18 +69,22 @@ export function audit(root) {
       lines = fs.readFileSync(file, "utf8").split(/\r?\n/);
     const commands = [];
     scopes.push({ file: at, package: pkg?.dir ?? null, commands });
-    let fenced = false;
+    let fence = null;
     for (const [i, line] of lines.entries()) {
       const note = (code, message) =>
         findings.push({ file: at, line: i + 1, code, message });
-      if (/^\s*(```|~~~)/.test(line)) {
-        fenced = !fenced;
+      const marker = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
+      if (marker) {
+        const [, run, tail] = marker;
+        if (!fence) fence = run;
+        else if (run.startsWith(fence) && !tail.trim()) fence = null;
         continue;
       }
-      if (!fenced)
-        for (const [, href] of line.matchAll(
-          /\]\(<?([^>\s)]+)>?(?:\s+"[^"]*")?\)/g,
+      if (!fence)
+        for (const [, raw] of line.matchAll(
+          /\]\((<[^>\r\n]+>|[^\s)]+)(?:\s+"[^"]*")?\)/g,
         )) {
+          const href = raw.startsWith("<") ? raw.slice(1, -1) : raw;
           if (/^(?:[a-z]+:|#|\/)/i.test(href)) continue;
           let target;
           try {
@@ -102,7 +107,7 @@ export function audit(root) {
           if (!inside(fs.realpathSync(target)))
             note("outside", "Linked file resolves outside checkout");
         }
-      const snippets = fenced
+      const snippets = fence
         ? [line]
         : [...line.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
       for (const snippet of snippets)
