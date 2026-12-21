@@ -1,0 +1,23 @@
+name: "AgentAudit by RH Fardin"
+description: Verify package scripts and local links in agent instructions
+inputs:
+  directory:
+    description: Repository root
+    required: false
+    default: "."
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "24"
+    - shell: bash
+      env:
+        DIRECTORY: ${{ inputs.directory }}
+      run: |
+        set -euo pipefail
+        npm ci --ignore-scripts --no-audit --no-fund --prefix "$GITHUB_ACTION_PATH"
+        marker="$(node -p 'crypto.randomUUID()')"
+        echo "::stop-commands::$marker"
+        trap 'echo "::$marker::"' EXIT
+        node "$GITHUB_ACTION_PATH/cli.js" -- "$DIRECTORY"
