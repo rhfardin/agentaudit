@@ -7,7 +7,7 @@ Find stale setup advice before a contributor or coding agent follows it. AgentAu
 ## Try it locally
 
 ```sh
-git clone https://github.com/rhfardin2/agentaudit.git
+git clone https://github.com/rhfardin/agentaudit.git
 cd agentaudit
 npm ci
 npm test
@@ -53,7 +53,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: rhfardin2/agentaudit@v0.1.0
+      - uses: rhfardin/agentaudit@v0.1.0
 ```
 
 ## Contributing

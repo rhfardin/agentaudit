@@ -4,7 +4,7 @@
   "description": "Check coding-agent instructions against local links, package scripts and package managers across a monorepo.",
   "type": "module",
   "license": "MIT",
-  "repository": "github:rhfardin2/agentaudit",
+  "repository": "github:rhfardin/agentaudit",
   "engines": {
     "node": ">=24.11.0"
   },
