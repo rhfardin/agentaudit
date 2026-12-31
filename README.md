@@ -63,3 +63,5 @@ Add a fixture for a workspace selector such as pnpm --filter web test and resolv
 ## Checking a guide with spaces in a path
 
 Write `[Setup](<My Docs/setup.md#start>)` in an instruction file. The checker resolves the file relative to that guide and ignores the fragment. It also handles longer outer Markdown fences and recognizes both `bun.lock` and the older `bun.lockb` when checking package manager instructions.
+
+An `unclosed-fence` finding identifies the opening line of an unfinished backtick or tilde block. Close it with the same character repeated at least as many times.

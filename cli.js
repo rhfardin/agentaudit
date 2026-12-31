@@ -70,13 +70,17 @@ export function audit(root) {
     const commands = [];
     scopes.push({ file: at, package: pkg?.dir ?? null, commands });
     let fence = null;
+    let openingLine;
     for (const [i, line] of lines.entries()) {
       const note = (code, message) =>
         findings.push({ file: at, line: i + 1, code, message });
       const marker = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
       if (marker) {
         const [, run, tail] = marker;
-        if (!fence) fence = run;
+        if (!fence) {
+          fence = run;
+          openingLine = i + 1;
+        }
         else if (run.startsWith(fence) && !tail.trim()) fence = null;
         continue;
       }
@@ -180,6 +184,13 @@ export function audit(root) {
             managers.set(pkg.dir, { manager, file: at, line: i + 1 });
         }
     }
+    if (fence)
+      findings.push({
+        file: at,
+        line: openingLine,
+        code: "unclosed-fence",
+        message: "Close the code fence so later instructions render as Markdown.",
+      });
   }
   if (!scopes.length)
     findings.push({

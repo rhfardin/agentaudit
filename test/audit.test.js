@@ -92,3 +92,9 @@ test("binary Bun locks count as a manager signal", (t) => {
     "manager",
   );
 });
+
+test("unclosed code fences point to the opener and honor fence length", (t) => {
+  const report = scan(t, {"AGENTS.md":"Intro\n~~~~sh\necho demo\n~~~"});
+  assert.deepEqual(report.findings.map(f => [f.code, f.line]), [["unclosed-fence", 2]]);
+  assert.deepEqual(scan(t, {"AGENTS.md":"~~~sh\necho demo\n~~~~"}).findings, []);
+});
